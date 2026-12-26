@@ -1,0 +1,2284 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>پیش‌نمایش تعاملی تکلیف آزمایشی: هم‌ترازی اطمینان و بازبینی هزینه‌دار</title>
+  <style>
+    /* =========================================================================
+       ۱۰۰٪ مستقل و بدون وابستگی خارجی (مناسب اجرای سریع بدون فیلترشکن)
+       ========================================================================= */
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+      --primary-border: #c7d2fe;
+
+      --emerald: #059669;
+      --emerald-hover: #047857;
+      --emerald-soft: #ecfdf5;
+      --emerald-border: #a7f3d0;
+
+      --rose: #e11d48;
+      --rose-soft: #fff1f2;
+      --rose-border: #fecdd3;
+
+      --amber: #d97706;
+      --amber-dark: #92400e;
+      --amber-soft: #fffbeb;
+      --amber-border: #fcd34d;
+
+      --canvas-bg: #0f172a;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 2px 8px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      font-family: Vazirmatn, Tahoma, 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .fade-in {
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    /* =========================================================================
+       نوار وضعیت بالای صفحه (بدون هیچ‌گونه نشت امتیاز یا دقت در پیش/پس‌آزمون)
+       ========================================================================= */
+    .hud-header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hud-inner {
+      max-width: 660px;
+      margin: 0 auto;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-primary {
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+    }
+
+    .badge-neutral {
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    .badge-amber {
+      background: var(--amber-soft);
+      color: var(--amber-dark);
+      border: 1px solid var(--amber-border);
+    }
+
+    .hud-counter {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    /* =========================================================================
+       کانتینر و کارت‌های اصلی
+       ========================================================================= */
+    .main-container {
+      flex: 1;
+      width: 100%;
+      max-width: 660px;
+      margin: 0 auto;
+      padding: 18px 14px 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow);
+      padding: 20px 18px;
+    }
+
+    @media (min-width: 640px) {
+      .card {
+        padding: 26px 26px;
+      }
+    }
+
+    .stack-xs > * + * { margin-top: 6px; }
+    .stack-sm > * + * { margin-top: 10px; }
+    .stack-md > * + * { margin-top: 16px; }
+    .stack-lg > * + * { margin-top: 22px; }
+
+    h1, h2, h3 {
+      margin: 0;
+      color: var(--text);
+      font-weight: 800;
+      line-height: 1.45;
+    }
+
+    h1 { font-size: 1.25rem; text-align: center; }
+    h2 { font-size: 1.12rem; text-align: center; }
+    h3 { font-size: 0.94rem; }
+
+    p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .subtitle-pill {
+      display: block;
+      text-align: center;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: var(--radius-md);
+      padding: 8px 12px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    /* =========================================================================
+       نقشه راه ۳ مرحله‌ای
+       ========================================================================= */
+    .roadmap {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .roadmap-step {
+      background: var(--surface-soft);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 8px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .roadmap-step.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+
+    .roadmap-step.done {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-border);
+    }
+
+    .roadmap-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: #cbd5e1;
+      color: #334155;
+      font-size: 0.76rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .roadmap-step.active .roadmap-num {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .roadmap-step.done .roadmap-num {
+      background: var(--emerald);
+      color: #ffffff;
+    }
+
+    .roadmap-title {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .roadmap-sub {
+      font-size: 0.71rem;
+      color: var(--text-light);
+      line-height: 1.4;
+    }
+
+    /* =========================================================================
+       مقایسه دو گروه و کارت‌های انتخاب مسیر (صفحه شروع)
+       ========================================================================= */
+    .compare-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    @media (min-width: 560px) {
+      .compare-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .compare-col {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.82rem;
+    }
+
+    .compare-col-title {
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 4px;
+      font-size: 0.84rem;
+    }
+
+    .arm-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 560px) {
+      .arm-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .arm-card {
+      text-align: right;
+      background: #ffffff;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .arm-card:hover {
+      border-color: var(--primary-border);
+      background: #fafbff;
+    }
+
+    .arm-card.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+    }
+
+    .arm-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .arm-card-title {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .arm-radio {
+      width: 18px;
+      height: 18px;
+      border-radius: 999px;
+      border: 2px solid var(--border-strong);
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .arm-card.selected .arm-radio {
+      border-color: var(--primary);
+    }
+
+    .arm-card.selected .arm-radio::after {
+      content: '';
+      position: absolute;
+      inset: 3px;
+      border-radius: 999px;
+      background: var(--primary);
+    }
+
+    .arm-card-desc {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .advisor-footnote {
+      font-size: 0.78rem;
+      color: var(--text-light);
+      background: var(--surface-soft);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      border-right: 3px solid var(--border-strong);
+    }
+
+    /* =========================================================================
+       دکمه‌ها
+       ========================================================================= */
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: none;
+      outline: none;
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.08s ease, color 0.15s ease;
+    }
+
+    button:active:not(:disabled) {
+      transform: scale(0.985);
+    }
+
+    .btn {
+      width: 100%;
+      min-height: 50px;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      font-size: 0.94rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-align: center;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-primary:disabled {
+      background: #e2e8f0;
+      color: #64748b;
+      cursor: not-allowed;
+    }
+
+    .btn-emerald {
+      background: var(--emerald);
+      color: #ffffff;
+    }
+
+    .btn-emerald:hover:not(:disabled) {
+      background: var(--emerald-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface-soft);
+      color: var(--text);
+      border: 1.5px solid var(--border-strong);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #e2e8f0;
+    }
+
+    .btn-equal-decision {
+      min-height: 56px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text);
+      font-size: 0.86rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      line-height: 1.4;
+    }
+
+    .btn-equal-decision:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .btn-equal-decision.cost-opt:hover:not(:disabled) {
+      border-color: var(--amber);
+      background: var(--amber-soft);
+      color: var(--amber-dark);
+    }
+
+    .btn-equal-decision:disabled {
+      background: #f1f5f9;
+      border-color: #e2e8f0;
+      color: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    .btn-sub {
+      font-size: 0.74rem;
+      font-weight: 600;
+      opacity: 0.85;
+    }
+
+    /* =========================================================================
+       بوم سایکوفیزیک (Canvas)
+       ========================================================================= */
+    .canvas-shell {
+      position: relative;
+      background: var(--canvas-bg);
+      border-radius: var(--radius-lg);
+      border: 1px solid #1e293b;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .canvas-box {
+      width: 100%;
+      aspect-ratio: 2 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #dotCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .wait-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.92);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 16px;
+      z-index: 10;
+    }
+
+    .wait-text {
+      color: #e2e8f0;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .wait-bar-track {
+      width: 100%;
+      max-width: 240px;
+      height: 8px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid #334155;
+    }
+
+    .wait-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: #818cf8;
+      border-radius: 999px;
+    }
+
+    /* =========================================================================
+       انتخاب چپ/راست (قفل روی LTR برای تطابق فیزیکی با دایره‌ها) و مقیاس اطمینان
+       ========================================================================= */
+    .step-prompt {
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: var(--text);
+      text-align: center;
+    }
+
+    .choice-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      direction: ltr;
+    }
+
+    .btn-choice {
+      min-height: 58px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border-strong);
+      background: #f8fafc;
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 800;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+    }
+
+    .btn-choice:hover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .init-tag {
+      font-size: 0.68rem;
+      font-weight: 700;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
+      padding: 1px 8px;
+      border-radius: 999px;
+    }
+
+    .conf-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      direction: ltr;
+    }
+
+    .conf-pill {
+      min-height: 50px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--border);
+      background: #f8fafc;
+      color: #334155;
+      font-size: 0.84rem;
+      font-weight: 700;
+      padding: 4px 2px;
+    }
+
+    @media (min-width: 480px) {
+      .conf-pill { font-size: 0.92rem; }
+    }
+
+    .conf-pill:hover {
+      border-color: var(--primary-border);
+      background: var(--primary-soft);
+    }
+
+    .conf-pill.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 2px 6px rgba(79, 70, 229, 0.25);
+    }
+
+    .conf-anchors {
+      display: flex;
+      justify-content: space-between;
+      direction: ltr;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-light);
+      padding: 0 2px;
+    }
+
+    .decision-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+
+    .decision-hint {
+      text-align: center;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-light);
+      margin-bottom: 8px;
+    }
+
+    .decision-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    @media (min-width: 500px) {
+      .decision-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    /* =========================================================================
+       قوانین مرحله، جدول مثال و بازخورد هم‌ارتفاع بخش آموزش
+       ========================================================================= */
+    .rule-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    .payoff-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .payoff-item {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 6px;
+      text-align: center;
+    }
+
+    .payoff-item.cost {
+      background: var(--amber-soft);
+      border-color: var(--amber-border);
+    }
+
+    .payoff-val {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 800;
+    }
+
+    .payoff-lbl {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .example-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+      font-size: 0.8rem;
+    }
+
+    .example-pill {
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      white-space: nowrap;
+    }
+
+    .example-pill.good { background: var(--emerald-soft); color: var(--emerald); }
+    .example-pill.mid { background: var(--amber-soft); color: var(--amber-dark); }
+    .example-pill.bad { background: var(--rose-soft); color: var(--rose); }
+
+    .fb-banner {
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      font-size: 1rem;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .fb-banner.correct {
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      border: 1.5px solid var(--emerald-border);
+    }
+
+    .fb-banner.incorrect {
+      background: var(--rose-soft);
+      color: var(--rose);
+      border: 1.5px solid var(--rose-border);
+    }
+
+    .fb-recap {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      text-align: center;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    /* جایگاه هم‌ارتفاع برای هر دو گروه در بازخورد مرحله ۲ */
+    .fb-matched-slot {
+      min-height: 112px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .fb-qsr-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 800;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 10px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .bar-fill.primary { background: var(--primary); }
+    .bar-fill.emerald { background: var(--emerald); }
+    .bar-fill.amber { background: var(--amber); }
+    .bar-fill.rose { background: var(--rose); }
+
+    .fb-factual {
+      font-size: 0.82rem;
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    /* =========================================================================
+       اسلایدر ناخوشایندی تردید (۰ تا ۱۰۰)
+       ========================================================================= */
+    .slider-wrap {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 14px;
+    }
+
+    .slider-val-display {
+      text-align: center;
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
+
+    input[type="range"].doubt-slider {
+      width: 100%;
+      direction: ltr;
+      accent-color: var(--primary);
+      height: 8px;
+      cursor: pointer;
+    }
+
+    .slider-labels {
+      display: flex;
+      justify-content: space-between;
+      direction: ltr;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    /* =========================================================================
+       جدول پایان آزمون و باکس تغییر سریع گروه برای استاد
+       ========================================================================= */
+    .table-wrap {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      text-align: right;
+    }
+
+    thead tr {
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+
+    th, td {
+      padding: 10px 10px;
+      vertical-align: middle;
+    }
+
+    tbody tr + tr {
+      border-top: 1px solid var(--surface-soft);
+    }
+
+    .td-center { text-align: center; white-space: nowrap; }
+    .metric-sub {
+      display: block;
+      font-size: 0.7rem;
+      font-weight: 500;
+      color: var(--text-light);
+      margin-top: 2px;
+    }
+
+    .score-reveal-card {
+      background: var(--primary-soft);
+      border: 1.5px solid var(--primary-border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .advisor-switch-box {
+      background: var(--amber-soft);
+      border: 1.5px solid var(--amber-border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    @media (min-width: 500px) {
+      .btn-row {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- نوار وضعیت بالای صفحه (بدون نمایش امتیاز یا دقت حین پیش‌آزمون و پس‌آزمون) -->
+  <header id="hudHeader" class="hud-header hidden">
+    <div class="hud-inner">
+      <div class="hud-group">
+        <span id="hudPhaseBadge" class="badge badge-primary">مرحلهٔ ۱: پیش‌آزمون</span>
+        <span id="hudArmBadge" class="badge badge-neutral">پیش‌نمایش: گروه آزمایش</span>
+      </div>
+      <span id="hudTrialCounter" class="hud-counter">کوشش ۱ از ۶</span>
+    </div>
+  </header>
+
+  <main class="main-container">
+
+    <!-- =======================================================================
+         ۱. صفحه شروع (نمای کلی و انتخاب مسیر گروه برای استاد راهنما)
+         ======================================================================= -->
+    <section id="screenStart" class="card stack-md fade-in">
+      <div class="stack-xs">
+        <h1>پیش‌نمایش تعاملی تکلیف آزمایشی: هم‌ترازی اطمینان و بازبینی هزینه‌دار</h1>
+        <span class="subtitle-pill">نسخهٔ کوتاه برای بررسی استاد راهنما (۶ کوشش در هر مرحله؛ در نسخهٔ اصلی ۴۸ کوشش در هر مرحله پس از کالیبراسیون پلکانی اولیه)</span>
+      </div>
+
+      <!-- نقشه راه ۳ مرحله‌ای -->
+      <div class="roadmap">
+        <div class="roadmap-step active">
+          <span class="roadmap-num">۱</span>
+          <span class="roadmap-title">مرحلهٔ ۱: پیش‌آزمون</span>
+          <span class="roadmap-sub">تمییز نقاط + اطمینان + بازبینی هزینه‌دار (بدون بازخورد)</span>
+        </div>
+        <div class="roadmap-step">
+          <span class="roadmap-num">۲</span>
+          <span class="roadmap-title">مرحلهٔ ۲: آموزش</span>
+          <span class="roadmap-sub">نقطهٔ تفاوت دو گروه آزمایش و کنترل فعال</span>
+        </div>
+        <div class="roadmap-step">
+          <span class="roadmap-num">۳</span>
+          <span class="roadmap-title">مرحلهٔ ۳: پس‌آزمون</span>
+          <span class="roadmap-sub">همتا با پیش‌آزمون (بدون بازخورد)</span>
+        </div>
+      </div>
+
+      <!-- مقایسه شفاف بخش‌های یکسان و متفاوت -->
+      <div class="compare-box">
+        <h3>مقایسهٔ ساختار دو گروه در این پژوهش</h3>
+        <div class="compare-grid">
+          <div class="compare-col">
+            <div class="compare-col-title">بخش‌های ۱۰۰٪ یکسان در هر دو گروه</div>
+            <p style="font-size:0.8rem;">مراحل پیش‌آزمون و پس‌آزمون (تعداد کوشش، سه سطح دشواری همتا، ثبت اطمینان، امکان بازبینی هزینه‌دار و تغییر پاسخ رایگان با تأخیر همسان، و سنجش ناخوشایندی تردید) کاملاً یکسان و بدون بازخورد است.</p>
+          </div>
+          <div class="compare-col">
+            <div class="compare-col-title">تنها نقطهٔ تفاوت (مرحلهٔ ۲: آموزش)</div>
+            <p style="font-size:0.8rem;">هر دو گروه در مرحلهٔ ۲ بازخوردِ «درستی پاسخ» را می‌بینند؛ اما <strong>فقط گروه آزمایش</strong> علاوه بر آن، امتیاز هم‌ترازی (QSR) و خلاصهٔ مقایسهٔ اطمینان با دقت را دریافت می‌کند.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- انتخاب مسیر برای پیش‌نمایش -->
+      <div class="stack-xs">
+        <h3>مسیر مورد نظر برای پیش‌نمایش را انتخاب کنید:</h3>
+        <div class="arm-grid">
+          <button type="button" id="armCardExp" class="arm-card selected" data-arm="experimental">
+            <div class="arm-card-head">
+              <span class="arm-card-title">گروه آزمایش (بستهٔ بازخورد هم‌ترازی اطمینان)</span>
+              <span class="arm-radio"></span>
+            </div>
+            <div class="arm-card-desc">در مرحلهٔ آموزش، علاوه بر درستی پاسخ، امتیاز هم‌ترازی (از ۱۰) و خلاصهٔ شکاف اطمینان با دقت را می‌بیند.</div>
+          </button>
+
+          <button type="button" id="armCardCtrl" class="arm-card" data-arm="control">
+            <div class="arm-card-head">
+              <span class="arm-card-title">گروه کنترل فعال (فقط بازخورد درستی پاسخ)</span>
+              <span class="arm-radio"></span>
+            </div>
+            <div class="arm-card-desc">در مرحلهٔ آموزش، در قالبی هم‌اندازه فقط درستی یا نادرستی پاسخ را می‌بیند (بدون امتیاز هم‌ترازی).</div>
+          </button>
+        </div>
+      </div>
+
+      <div class="advisor-footnote">
+        توضیح برای استاد: در اجرای واقعی، تخصیص شرکت‌کنندگان به دو گروه کاملاً تصادفی و خودکار است و این انتخاب صرفاً برای بررسی هر دو مسیر توسط شما قرار داده شده است.
+      </div>
+
+      <button id="btnStartDemo" type="button" class="btn btn-primary">شروع پیش‌نمایش</button>
+    </section>
+
+    <!-- =======================================================================
+         ۲. صفحه معرفی هر مرحله (کاملاً خنثی و بدون افشای فرضیه)
+         ======================================================================= -->
+    <section id="screenPhaseIntro" class="card stack-md fade-in hidden">
+      <div id="introRoadmap" class="roadmap"></div>
+      <h2 id="introTitle">مرحلهٔ ۱: پیش‌آزمون</h2>
+      <p id="introDesc" style="text-align:center;"></p>
+      <div id="introRulesBox" class="rule-box"></div>
+      <button id="btnBeginPhase" type="button" class="btn btn-primary">شروع این مرحله</button>
+    </section>
+
+    <!-- =======================================================================
+         ۳. صفحه اجرای کوشش (بوم سایکوفیزیک + پنل‌های پاسخ)
+         ======================================================================= -->
+    <section id="screenTrial" class="stack-md hidden">
+
+      <!-- بوم تیره محرک دو دایره -->
+      <div dir="ltr" class="canvas-shell">
+        <div id="canvasBox" class="canvas-box">
+          <canvas id="dotCanvas"></canvas>
+        </div>
+        <!-- پوشش انتظار همسان‌سازی‌شده (۱۵۰۰ میلی‌ثانیه کل مسیر) -->
+        <div id="waitOverlay" dir="rtl" class="wait-overlay hidden">
+          <div id="waitText" class="wait-text">در حال آماده‌سازی...</div>
+          <div class="wait-bar-track">
+            <div id="waitBarFill" class="wait-bar-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- گام الف: انتخاب اولیه (چپ/راست منطبق با مکان فیزیکی دایره‌ها) -->
+      <div id="stepInitialChoice" class="card stack-md fade-in hidden">
+        <div class="step-prompt">کدام دایره نقطهٔ بیشتری داشت؟</div>
+        <div class="choice-grid">
+          <button id="btnInitLeft" type="button" class="btn-choice">دایرهٔ چپ</button>
+          <button id="btnInitRight" type="button" class="btn-choice">دایرهٔ راست</button>
+        </div>
+      </div>
+
+      <!-- گام ب: ثبت اجباری اطمینان ۶ نقطه‌ای + انتخاب هم‌وزن گام بعدی در همان صفحه -->
+      <div id="stepConfidence" class="card stack-md fade-in hidden">
+        <div class="step-prompt">چقدر از درستی انتخاب اول خود مطمئن هستید؟</div>
+
+        <div class="stack-xs">
+          <div class="conf-grid">
+            <button type="button" class="conf-pill" data-conf="50">۵۰٪</button>
+            <button type="button" class="conf-pill" data-conf="60">۶۰٪</button>
+            <button type="button" class="conf-pill" data-conf="70">۷۰٪</button>
+            <button type="button" class="conf-pill" data-conf="80">۸۰٪</button>
+            <button type="button" class="conf-pill" data-conf="90">۹۰٪</button>
+            <button type="button" class="conf-pill" data-conf="100">۱۰۰٪</button>
+          </div>
+          <div class="conf-anchors">
+            <span dir="rtl">۵۰٪ (حدس کامل)</span>
+            <span dir="rtl">۱۰۰٪ (اطمینان کامل)</span>
+          </div>
+        </div>
+
+        <!-- در پیش‌آزمون و پس‌آزمون: دو دکمه هم‌وزن در همان صفحه -->
+        <div id="prePostDecisionBox" class="decision-box hidden">
+          <div id="decisionHint" class="decision-hint">ابتدا درصد اطمینان را انتخاب کنید</div>
+          <div class="decision-grid">
+            <button id="btnNoRecheck" type="button" class="btn-equal-decision" disabled>
+              <span>ادامه بدون مشاهدهٔ مجدد</span>
+              <span class="btn-sub">(هزینه: ۰ امتیاز)</span>
+            </button>
+            <button id="btnDoRecheck" type="button" class="btn-equal-decision cost-opt" disabled>
+              <span>مشاهدهٔ مجدد تصویر</span>
+              <span class="btn-sub">(هزینه: ۱- امتیاز)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- در مرحله آموزش (مرحله ۲): فقط دکمه ثبت و مشاهده بازخورد -->
+        <button id="btnTrainSubmit" type="button" class="btn btn-primary hidden" disabled>
+          ابتدا درصد اطمینان را انتخاب کنید
+        </button>
+      </div>
+
+      <!-- گام ج (فقط پیش‌آزمون و پس‌آزمون): ثبت پاسخ نهایی در هر دو مسیر -->
+      <div id="stepFinalChoice" class="card stack-md fade-in hidden">
+        <div class="step-prompt">پاسخ نهایی خود را ثبت کنید (می‌توانید انتخاب اولیه را تأیید یا تغییر دهید):</div>
+        <div class="choice-grid">
+          <button id="btnFinalLeft" type="button" class="btn-choice">
+            <span>دایرهٔ چپ</span>
+            <span id="tagInitLeft" class="init-tag hidden">انتخاب اولیه</span>
+          </button>
+          <button id="btnFinalRight" type="button" class="btn-choice">
+            <span>دایرهٔ راست</span>
+            <span id="tagInitRight" class="init-tag hidden">انتخاب اولیه</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- گام د (فقط مرحله ۲ - آموزش): کارت بازخورد هم‌ساختار و هم‌ارتفاع -->
+      <div id="stepFeedback" class="card stack-md fade-in hidden">
+        <div id="fbBanner" class="fb-banner correct">✓ پاسخ شما درست بود</div>
+        <div id="fbRecap" class="fb-recap">انتخاب شما: دایرهٔ راست | اطمینان ثبت‌شده: ۸۰٪</div>
+
+        <!-- جایگاه هم‌ارتفاع برای هر دو گروه -->
+        <div id="fbMatchedSlot" class="fb-matched-slot"></div>
+
+        <button id="btnNextTrial" type="button" class="btn btn-primary">کوشش بعدی</button>
+      </div>
+
+    </section>
+
+    <!-- =======================================================================
+         ۴. سنجش حالتی ناخوشایندی تردید (پایان مرحله ۱ و پایان مرحله ۳)
+         ======================================================================= -->
+    <section id="screenDoubt" class="card stack-md fade-in hidden">
+      <h2 id="doubtTitle">پایان مرحلهٔ ۱</h2>
+      <p style="text-align:center; color:var(--text); font-weight:700;">
+        در لحظه‌هایی که از درستی پاسختان مطمئن نبودید، آن تردید چقدر برایتان ناخوشایند یا کلافه‌کننده بود؟
+      </p>
+
+      <div class="slider-wrap">
+        <div id="doubtValDisplay" class="slider-val-display">روی نوار زیر کلیک کنید یا بکشید</div>
+        <input id="doubtSlider" type="range" min="0" max="100" value="50" class="doubt-slider" />
+        <div class="slider-labels">
+          <span dir="rtl">۰ (اصلاً ناخوشایند نبود)</span>
+          <span dir="rtl">۱۰۰ (بسیار ناخوشایند بود)</span>
+        </div>
+      </div>
+
+      <button id="btnSubmitDoubt" type="button" class="btn btn-primary" disabled>
+        ابتدا مقدار را روی نوار مشخص کنید
+      </button>
+    </section>
+
+    <!-- =======================================================================
+         ۵. خلاصه پایان مرحلهٔ ۲ (آموزش) — متناسب با گروه انتخاب‌شده
+         ======================================================================= -->
+    <section id="screenPhase2Summary" class="card stack-md fade-in hidden">
+      <h2>خلاصهٔ مرحلهٔ ۲ (آموزش)</h2>
+      <div id="phase2SummaryBody" class="stack-md"></div>
+      <button id="btnGoPhase3" type="button" class="btn btn-primary">ادامه به مرحلهٔ ۳ (پس‌آزمون)</button>
+    </section>
+
+    <!-- =======================================================================
+         ۶. صفحه پایان (جدول نتایج، افشای امتیاز کل، تغییر سریع گروه و خروجی CSV)
+         ======================================================================= -->
+    <section id="screenEnd" class="card stack-md fade-in hidden">
+      <div class="stack-xs" style="text-align:center;">
+        <h2>پایان پیش‌نمایش تکلیف</h2>
+        <span id="endArmBadge" class="badge badge-primary" style="margin:0 auto;">مسیر اجراشده: گروه آزمایش</span>
+      </div>
+
+      <!-- افشای امتیاز نهایی فقط در اینجا -->
+      <div class="score-reveal-card">
+        <div>
+          <div style="font-size:0.88rem; font-weight:800; color:#312e81;">امتیاز کل نهایی (پیش‌آزمون + پس‌آزمون):</div>
+          <div id="endScoreBreakdown" style="font-size:0.76rem; color:#4338ca;"></div>
+        </div>
+        <div id="endTotalScore" style="font-size:1.3rem; font-weight:800; color:#312e81;">۰ امتیاز</div>
+      </div>
+
+      <!-- جدول مقایسه پیش‌آزمون و پس‌آزمون -->
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>شاخص</th>
+              <th class="td-center">پیش‌آزمون</th>
+              <th class="td-center">پس‌آزمون</th>
+            </tr>
+          </thead>
+          <tbody id="endResultsBody"></tbody>
+        </table>
+      </div>
+
+      <!-- باکس تغییر سریع گروه برای استاد راهنما -->
+      <div class="advisor-switch-box stack-sm">
+        <h3 style="color:var(--amber-dark);">مقایسه با مسیر گروه مقابل (برای استاد راهنما)</h3>
+        <p id="advisorSwitchDesc" style="font-size:0.82rem; color:#78350f;"></p>
+        <button id="btnSwitchArmNow" type="button" class="btn btn-primary">اجرای فوری مسیر گروه مقابل</button>
+      </div>
+
+      <div class="btn-row">
+        <button id="btnDownloadCsv" type="button" class="btn btn-emerald">دانلود داده‌ها (CSV)</button>
+        <button id="btnBackHome" type="button" class="btn btn-secondary">بازگشت به صفحهٔ شروع</button>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /**
+     * =========================================================================
+     * ثابت‌های طراحی آزمایش و زمان‌بندی
+     * =========================================================================
+     */
+    const CANVAS_W = 600;
+    const CANVAS_H = 300;
+    const LEFT_CX = 165;
+    const RIGHT_CX = 435;
+    const CIRCLE_CY = 150;
+    const CIRCLE_R = 115;
+    const DOT_R = 4.5;
+    const MIN_DOT_DIST = 13;
+    const CIRCLE_PAD = 12;
+
+    const DIFFICULTIES = [
+      { key: 'easy', label: 'آسان', diff: 14 },
+      { key: 'medium', label: 'متوسط', diff: 7 },
+      { key: 'hard', label: 'دشوار', diff: 3 }
+    ];
+    const BASE_DOTS = 40;
+
+    const TIMING = {
+      fixationMs: 400,
+      stimulusMs: 500,
+      recheckWaitMs: 1000,
+      recheckStimMs: 500,
+      noRecheckWaitMs: 1500
+    };
+
+    const SCORING = {
+      correctPoints: 10,
+      recheckCost: 1
+    };
+
+    /**
+     * =========================================================================
+     * ارجاع به عناصر DOM
+     * =========================================================================
+     */
+    const el = {
+      hudHeader: document.getElementById('hudHeader'),
+      hudPhaseBadge: document.getElementById('hudPhaseBadge'),
+      hudArmBadge: document.getElementById('hudArmBadge'),
+      hudTrialCounter: document.getElementById('hudTrialCounter'),
+
+      screenStart: document.getElementById('screenStart'),
+      armCardExp: document.getElementById('armCardExp'),
+      armCardCtrl: document.getElementById('armCardCtrl'),
+      btnStartDemo: document.getElementById('btnStartDemo'),
+
+      screenPhaseIntro: document.getElementById('screenPhaseIntro'),
+      introRoadmap: document.getElementById('introRoadmap'),
+      introTitle: document.getElementById('introTitle'),
+      introDesc: document.getElementById('introDesc'),
+      introRulesBox: document.getElementById('introRulesBox'),
+      btnBeginPhase: document.getElementById('btnBeginPhase'),
+
+      screenTrial: document.getElementById('screenTrial'),
+      canvasBox: document.getElementById('canvasBox'),
+      dotCanvas: document.getElementById('dotCanvas'),
+      waitOverlay: document.getElementById('waitOverlay'),
+      waitText: document.getElementById('waitText'),
+      waitBarFill: document.getElementById('waitBarFill'),
+
+      stepInitialChoice: document.getElementById('stepInitialChoice'),
+      btnInitLeft: document.getElementById('btnInitLeft'),
+      btnInitRight: document.getElementById('btnInitRight'),
+
+      stepConfidence: document.getElementById('stepConfidence'),
+      confPills: Array.from(document.querySelectorAll('.conf-pill')),
+      prePostDecisionBox: document.getElementById('prePostDecisionBox'),
+      decisionHint: document.getElementById('decisionHint'),
+      btnNoRecheck: document.getElementById('btnNoRecheck'),
+      btnDoRecheck: document.getElementById('btnDoRecheck'),
+      btnTrainSubmit: document.getElementById('btnTrainSubmit'),
+
+      stepFinalChoice: document.getElementById('stepFinalChoice'),
+      btnFinalLeft: document.getElementById('btnFinalLeft'),
+      btnFinalRight: document.getElementById('btnFinalRight'),
+      tagInitLeft: document.getElementById('tagInitLeft'),
+      tagInitRight: document.getElementById('tagInitRight'),
+
+      stepFeedback: document.getElementById('stepFeedback'),
+      fbBanner: document.getElementById('fbBanner'),
+      fbRecap: document.getElementById('fbRecap'),
+      fbMatchedSlot: document.getElementById('fbMatchedSlot'),
+      btnNextTrial: document.getElementById('btnNextTrial'),
+
+      screenDoubt: document.getElementById('screenDoubt'),
+      doubtTitle: document.getElementById('doubtTitle'),
+      doubtValDisplay: document.getElementById('doubtValDisplay'),
+      doubtSlider: document.getElementById('doubtSlider'),
+      btnSubmitDoubt: document.getElementById('btnSubmitDoubt'),
+
+      screenPhase2Summary: document.getElementById('screenPhase2Summary'),
+      phase2SummaryBody: document.getElementById('phase2SummaryBody'),
+      btnGoPhase3: document.getElementById('btnGoPhase3'),
+
+      screenEnd: document.getElementById('screenEnd'),
+      endArmBadge: document.getElementById('endArmBadge'),
+      endScoreBreakdown: document.getElementById('endScoreBreakdown'),
+      endTotalScore: document.getElementById('endTotalScore'),
+      endResultsBody: document.getElementById('endResultsBody'),
+      advisorSwitchDesc: document.getElementById('advisorSwitchDesc'),
+      btnSwitchArmNow: document.getElementById('btnSwitchArmNow'),
+      btnDownloadCsv: document.getElementById('btnDownloadCsv'),
+      btnBackHome: document.getElementById('btnBackHome')
+    };
+
+    const ctx = el.dotCanvas.getContext('2d');
+
+    /**
+     * =========================================================================
+     * وضعیت کل پیش‌نمایش (State)
+     * =========================================================================
+     */
+    const state = {
+      selectedArm: 'experimental', // 'experimental' | 'control'
+      demoId: '',
+      phase: 1, // 1: pre, 2: training, 3: post
+      trialIdx: 0,
+      phasePlan: [],
+      currentTrial: null,
+      selectedConf: null,
+      stage: 'idle',
+      stepStartTs: 0,
+      doubtTouched: false,
+      doubtScores: { 1: null, 3: null },
+      trialsLog: [],
+      timers: [],
+      rafId: null,
+      canvasMode: 'empty'
+    };
+
+    /**
+     * =========================================================================
+     * توابع کمکی (ارقام فارسی، زمان‌سنج‌ها و تولید تصادفی متوازن)
+     * =========================================================================
+     */
+    function toFa(val) {
+      return String(val).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]).replace(/\./g, '٫');
+    }
+
+    function clearTimers() {
+      state.timers.forEach(id => clearTimeout(id));
+      state.timers = [];
+      if (state.rafId !== null) {
+        cancelAnimationFrame(state.rafId);
+        state.rafId = null;
+      }
+    }
+
+    function schedule(fn, ms) {
+      const id = setTimeout(fn, ms);
+      state.timers.push(id);
+      return id;
+    }
+
+    function shuffle(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    /**
+     * ساخت برنامه ۶ کوشش متوازن برای هر مرحله:
+     * دقیقاً ۲ آسان، ۲ متوسط، ۲ دشوار؛ و برای هر سطح دشواری دقیقاً ۱ چپ و ۱ راست (کل: ۳ چپ، ۳ راست)
+     */
+    function createPhasePlan() {
+      const items = [];
+      DIFFICULTIES.forEach(d => {
+        items.push({ difficulty: d.key, diffLabel: d.label, dotDiff: d.diff, higherSide: 'left' });
+        items.push({ difficulty: d.key, diffLabel: d.label, dotDiff: d.diff, higherSide: 'right' });
+      });
+      return shuffle(items);
+    }
+
+    function showScreen(name) {
+      el.screenStart.classList.toggle('hidden', name !== 'start');
+      el.screenPhaseIntro.classList.toggle('hidden', name !== 'intro');
+      el.screenTrial.classList.toggle('hidden', name !== 'trial');
+      el.screenDoubt.classList.toggle('hidden', name !== 'doubt');
+      el.screenPhase2Summary.classList.toggle('hidden', name !== 'p2summary');
+      el.screenEnd.classList.toggle('hidden', name !== 'end');
+      el.hudHeader.classList.toggle('hidden', name !== 'trial');
+    }
+
+    function hideTrialSteps() {
+      el.stepInitialChoice.classList.add('hidden');
+      el.stepConfidence.classList.add('hidden');
+      el.stepFinalChoice.classList.add('hidden');
+      el.stepFeedback.classList.add('hidden');
+    }
+
+    function updateHud() {
+      const phaseNames = {
+        1: 'مرحلهٔ ۱: پیش‌آزمون',
+        2: 'مرحلهٔ ۲: آموزش',
+        3: 'مرحلهٔ ۳: پس‌آزمون'
+      };
+      el.hudPhaseBadge.textContent = phaseNames[state.phase];
+      el.hudArmBadge.textContent = state.selectedArm === 'experimental'
+        ? 'پیش‌نمایش: گروه آزمایش'
+        : 'پیش‌نمایش: گروه کنترل فعال';
+      el.hudTrialCounter.textContent = `کوشش ${toFa(Math.min(state.trialIdx + 1, 6))} از ۶`;
+    }
+
+    /**
+     * =========================================================================
+     * تولید نقاط کاملاً بدون هم‌پوشانی (حداقل فاصله سخت‌گیرانه ۱۳ پیکسل)
+     * =========================================================================
+     */
+    function generateCollisionFreeDots(count, cx, cy) {
+      const usableR = CIRCLE_R - CIRCLE_PAD; // 103px
+      const minDistSq = MIN_DOT_DIST * MIN_DOT_DIST; // 169
+      const dots = [];
+
+      let failed = false;
+      for (let i = 0; i < count; i++) {
+        let placed = false;
+        for (let attempt = 0; attempt < 500; attempt++) {
+          const angle = Math.random() * Math.PI * 2;
+          const r = Math.sqrt(Math.random()) * usableR;
+          const x = cx + Math.cos(angle) * r;
+          const y = cy + Math.sin(angle) * r;
+
+          let overlap = false;
+          for (let j = 0; j < dots.length; j++) {
+            const dx = x - dots[j].x;
+            const dy = y - dots[j].y;
+            if (dx * dx + dy * dy < minDistSq) {
+              overlap = true;
+              break;
+            }
+          }
+          if (!overlap) {
+            dots.push({ x, y });
+            placed = true;
+            break;
+          }
+        }
+        if (!placed) {
+          failed = true;
+          break;
+        }
+      }
+
+      if (!failed) return dots;
+
+      // پشتیبان شبکه‌ای شش‌ضلعی با لرزش کنترل‌شده (تضمین ۱۰۰٪ عدم هم‌پوشانی)
+      const spacing = 14.5;
+      const rowH = spacing * Math.sqrt(3) / 2;
+      const jitter = 0.6; // حداقل فاصله حتی با بیشترین لرزش > ۱۳.۳ پیکسل
+      const candidates = [];
+      let rowIdx = 0;
+      for (let y = cy - usableR; y <= cy + usableR; y += rowH) {
+        const xOffset = (rowIdx % 2 === 0) ? 0 : spacing / 2;
+        for (let x = cx - usableR; x <= cx + usableR; x += spacing) {
+          const px = x + xOffset + (Math.random() * 2 - 1) * jitter;
+          const py = y + (Math.random() * 2 - 1) * jitter;
+          const dx = px - cx;
+          const dy = py - cy;
+          if (dx * dx + dy * dy <= usableR * usableR) {
+            candidates.push({ x: px, y: py });
+          }
+        }
+        rowIdx++;
+      }
+      return shuffle(candidates).slice(0, count);
+    }
+
+    /**
+     * =========================================================================
+     * رندر بوم سایکوفیزیک با مقیاس دقیق devicePixelRatio
+     * =========================================================================
+     */
+    function setupCanvasResolution() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      el.dotCanvas.width = CANVAS_W * dpr;
+      el.dotCanvas.height = CANVAS_H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      redrawCanvas();
+    }
+
+    function drawBaseCanvas() {
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, CANVAS_W, CANVAS_H);
+
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+      ctx.lineWidth = 2;
+      [LEFT_CX, RIGHT_CX].forEach(cx => {
+        ctx.beginPath();
+        ctx.arc(cx, CIRCLE_CY, CIRCLE_R, 0, Math.PI * 2);
+        ctx.stroke();
+      });
+    }
+
+    function drawFixation() {
+      state.canvasMode = 'fixation';
+      drawBaseCanvas();
+      ctx.strokeStyle = '#f8fafc';
+      ctx.lineWidth = 2.5;
+      const arm = 10;
+      ctx.beginPath();
+      ctx.moveTo(CANVAS_W / 2 - arm, CIRCLE_CY);
+      ctx.lineTo(CANVAS_W / 2 + arm, CIRCLE_CY);
+      ctx.moveTo(CANVAS_W / 2, CIRCLE_CY - arm);
+      ctx.lineTo(CANVAS_W / 2, CIRCLE_CY + arm);
+      ctx.stroke();
+    }
+
+    function drawDots() {
+      state.canvasMode = 'dots';
+      drawBaseCanvas();
+      if (!state.currentTrial) return;
+
+      ctx.fillStyle = '#f8fafc';
+      const paint = list => {
+        for (let i = 0; i < list.length; i++) {
+          ctx.beginPath();
+          ctx.arc(list[i].x, list[i].y, DOT_R, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      };
+      paint(state.currentTrial.leftDots);
+      paint(state.currentTrial.rightDots);
+    }
+
+    function drawEmptyCircles() {
+      state.canvasMode = 'empty';
+      drawBaseCanvas();
+    }
+
+    function redrawCanvas() {
+      if (state.canvasMode === 'fixation') drawFixation();
+      else if (state.canvasMode === 'dots') drawDots();
+      else drawEmptyCircles();
+    }
+
+    /**
+     * =========================================================================
+     * مدیریت صفحات معرفی مراحل (کاملاً خنثی و بدون افشای فرضیه)
+     * =========================================================================
+     */
+    function renderIntroRoadmap(activePhase) {
+      const steps = [
+        { num: 1, title: 'مرحلهٔ ۱: پیش‌آزمون', sub: 'تمییز + بازبینی هزینه‌دار' },
+        { num: 2, title: 'مرحلهٔ ۲: آموزش', sub: state.selectedArm === 'experimental' ? 'بازخورد هم‌ترازی' : 'بازخورد درستی' },
+        { num: 3, title: 'مرحلهٔ ۳: پس‌آزمون', sub: 'همتا با پیش‌آزمون' }
+      ];
+      el.introRoadmap.innerHTML = steps.map(s => {
+        const cls = s.num < activePhase ? 'done' : (s.num === activePhase ? 'active' : '');
+        const icon = s.num < activePhase ? '✓' : toFa(s.num);
+        return `
+          <div class="roadmap-step ${cls}">
+            <span class="roadmap-num">${icon}</span>
+            <span class="roadmap-title">${s.title}</span>
+            <span class="roadmap-sub">${s.sub}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openPhaseIntro(phaseNum) {
+      clearTimers();
+      state.phase = phaseNum;
+      state.trialIdx = 0;
+      state.phasePlan = createPhasePlan();
+      renderIntroRoadmap(phaseNum);
+
+      if (phaseNum === 1 || phaseNum === 3) {
+        el.introTitle.textContent = phaseNum === 1 ? 'مرحلهٔ ۱: پیش‌آزمون (۶ کوشش)' : 'مرحلهٔ ۳: پس‌آزمون (۶ کوشش)';
+        el.introDesc.textContent = 'در هر کوشش، پس از دیدن دو دایره، انتخاب اولیه و درصد اطمینان خود را ثبت می‌کنید؛ سپس تصمیم می‌گیرید بدون مشاهدهٔ مجدد ادامه دهید یا با کسر ۱ امتیاز، همان تصویر را دوباره ببینید. در هر دو حالت پس از مکثی کوتاه پاسخ نهایی را ثبت می‌کنید.';
+        el.introRulesBox.innerHTML = `
+          <div style="font-size:0.82rem; font-weight:800; color:var(--text);">قواعد امتیازدهی این بخش:</div>
+          <div class="payoff-grid">
+            <div class="payoff-item">
+              <span class="payoff-val" style="color:var(--emerald);">۱۰+ امتیاز</span>
+              <span class="payoff-lbl">پاسخ نهایی درست</span>
+            </div>
+            <div class="payoff-item">
+              <span class="payoff-val" style="color:var(--text-muted);">۰ امتیاز</span>
+              <span class="payoff-lbl">پاسخ نهایی نادرست</span>
+            </div>
+            <div class="payoff-item cost">
+              <span class="payoff-val" style="color:var(--amber-dark);">۱- امتیاز</span>
+              <span class="payoff-lbl">مشاهدهٔ مجدد تصویر</span>
+            </div>
+          </div>
+          <p style="font-size:0.78rem; margin-top:10px; text-align:center;">
+            در طول این بخش هیچ امتیازی نمایش داده نمی‌شود؛ امتیاز نهایی شما در پایان کل آزمون محاسبه و نمایش داده می‌شود.
+          </p>
+        `;
+      } else {
+        el.introTitle.textContent = 'مرحلهٔ ۲: آموزش (۶ کوشش)';
+        if (state.selectedArm === 'experimental') {
+          el.introDesc.textContent = 'در این مرحله گزینهٔ مشاهدهٔ مجدد وجود ندارد. پس از هر کوشش، هم درستی پاسخ خود را می‌بینید و هم یک امتیاز هم‌ترازی از ۱۰ دریافت می‌کنید که بر اساس میزان هم‌خوانی درصد اطمینان ثبت‌شده با درستی واقعی پاسخ محاسبه می‌شود.';
+          el.introRulesBox.innerHTML = `
+            <div style="font-size:0.82rem; font-weight:800; color:var(--text); margin-bottom:8px;">۳ مثال از نحوهٔ محاسبهٔ امتیاز هم‌ترازی (از ۱۰):</div>
+            <div class="stack-xs">
+              <div class="example-row">
+                <span>پاسخ درست + اطمینان ۱۰۰٪</span>
+                <span class="example-pill good">۱۰ از ۱۰</span>
+              </div>
+              <div class="example-row">
+                <span>پاسخ نادرست + اطمینان ۵۰٪ (ثبت تردید)</span>
+                <span class="example-pill mid">۷٫۵ از ۱۰</span>
+              </div>
+              <div class="example-row">
+                <span>پاسخ نادرست + اطمینان ۱۰۰٪</span>
+                <span class="example-pill bad">۰ از ۱۰</span>
+              </div>
+            </div>
+          `;
+        } else {
+          el.introDesc.textContent = 'در این مرحله تکلیف را تمرین می‌کنید و گزینهٔ مشاهدهٔ مجدد وجود ندارد. پس از هر انتخاب و ثبت درصد اطمینان، به شما نمایش داده می‌شود که پاسختان درست بوده یا نادرست.';
+          el.introRulesBox.innerHTML = `
+            <div style="font-size:0.82rem; font-weight:700; color:var(--text-muted); text-align:center;">
+              در این بخش پس از هر کوشش، درستی یا نادرستی پاسخ شما نمایش داده می‌شود.
+            </div>
+          `;
+        }
+      }
+
+      el.btnBeginPhase.textContent = `شروع مرحلهٔ ${toFa(phaseNum)}`;
+      showScreen('intro');
+    }
+
+    /**
+     * =========================================================================
+     * اجرای یک کوشش
+     * =========================================================================
+     */
+    function startTrial() {
+      clearTimers();
+      if (state.trialIdx >= state.phasePlan.length) {
+        finishCurrentPhase();
+        return;
+      }
+
+      showScreen('trial');
+      setupCanvasResolution();
+      updateHud();
+      hideTrialSteps();
+      el.waitOverlay.classList.add('hidden');
+
+      const spec = state.phasePlan[state.trialIdx];
+      const leftCount = spec.higherSide === 'left' ? BASE_DOTS + spec.dotDiff : BASE_DOTS;
+      const rightCount = spec.higherSide === 'right' ? BASE_DOTS + spec.dotDiff : BASE_DOTS;
+
+      state.currentTrial = {
+        participant_demo_id: state.demoId,
+        group: state.selectedArm,
+        phase: state.phase,
+        trial_in_phase: state.trialIdx + 1,
+        difficulty: spec.difficulty,
+        dot_diff: spec.dotDiff,
+        higher_side: spec.higherSide,
+        leftDots: generateCollisionFreeDots(leftCount, LEFT_CX, CIRCLE_CY),
+        rightDots: generateCollisionFreeDots(rightCount, RIGHT_CX, CIRCLE_CY),
+        initial_choice: null,
+        initial_correct: null,
+        confidence_pct: null,
+        brier_initial: null,
+        qsr_score: null,
+        chose_recheck: 0,
+        recheck_cost: 0,
+        final_choice: null,
+        final_correct: null,
+        mind_changed: 0,
+        rt_initial_ms: null,
+        rt_conf_ms: null,
+        rt_final_ms: '',
+        block_doubt_discomfort: ''
+      };
+
+      state.stage = 'stimulus';
+      drawFixation();
+
+      schedule(() => {
+        drawDots();
+        schedule(() => {
+          drawEmptyCircles();
+          state.stage = 'initial_choice';
+          state.stepStartTs = performance.now();
+          el.stepInitialChoice.classList.remove('hidden');
+        }, TIMING.stimulusMs);
+      }, TIMING.fixationMs);
+    }
+
+    function handleInitialChoice(side) {
+      if (state.stage !== 'initial_choice') return;
+      const t = state.currentTrial;
+      t.initial_choice = side;
+      t.initial_correct = side === t.higher_side ? 1 : 0;
+      t.rt_initial_ms = Math.round(performance.now() - state.stepStartTs);
+
+      el.stepInitialChoice.classList.add('hidden');
+      state.selectedConf = null;
+      el.confPills.forEach(p => p.classList.remove('active'));
+
+      const isTraining = state.phase === 2;
+      el.prePostDecisionBox.classList.toggle('hidden', isTraining);
+      el.btnTrainSubmit.classList.toggle('hidden', !isTraining);
+
+      if (isTraining) {
+        el.btnTrainSubmit.disabled = true;
+        el.btnTrainSubmit.textContent = 'ابتدا درصد اطمینان را انتخاب کنید';
+      } else {
+        el.decisionHint.textContent = 'ابتدا درصد اطمینان را انتخاب کنید';
+        el.btnNoRecheck.disabled = true;
+        el.btnDoRecheck.disabled = true;
+      }
+
+      state.stage = 'confidence';
+      state.stepStartTs = performance.now();
+      el.stepConfidence.classList.remove('hidden');
+    }
+
+    function handleSelectConfidence(pct) {
+      if (state.stage !== 'confidence') return;
+      state.selectedConf = pct;
+      el.confPills.forEach(p => {
+        p.classList.toggle('active', Number(p.dataset.conf) === pct);
+      });
+
+      if (state.phase === 2) {
+        el.btnTrainSubmit.disabled = false;
+        el.btnTrainSubmit.textContent = 'ثبت پاسخ و مشاهدهٔ بازخورد';
+      } else {
+        el.decisionHint.textContent = 'قدم بعدی را انتخاب کنید:';
+        el.btnNoRecheck.disabled = false;
+        el.btnDoRecheck.disabled = false;
+      }
+    }
+
+    function commitConfidenceMetrics() {
+      const t = state.currentTrial;
+      t.confidence_pct = state.selectedConf;
+      t.rt_conf_ms = Math.round(performance.now() - state.stepStartTs);
+
+      const c = t.confidence_pct / 100;
+      const y = t.initial_correct;
+      t.brier_initial = Math.pow(c - y, 2);
+      t.qsr_score = 10 * (1 - t.brier_initial);
+    }
+
+    function runWaitOverlay(text, durationMs, onDone) {
+      el.waitText.textContent = text;
+      el.waitBarFill.style.width = '0%';
+      el.waitOverlay.classList.remove('hidden');
+
+      const startTs = performance.now();
+      function step(now) {
+        const elapsed = now - startTs;
+        const pct = Math.min(100, (elapsed / durationMs) * 100);
+        el.waitBarFill.style.width = `${pct}%`;
+        if (elapsed < durationMs) {
+          state.rafId = requestAnimationFrame(step);
+        } else {
+          state.rafId = null;
+          el.waitOverlay.classList.add('hidden');
+          onDone();
+        }
+      }
+      state.rafId = requestAnimationFrame(step);
+    }
+
+    function openFinalChoiceStep() {
+      const t = state.currentTrial;
+      el.tagInitLeft.classList.toggle('hidden', t.initial_choice !== 'left');
+      el.tagInitRight.classList.toggle('hidden', t.initial_choice !== 'right');
+      state.stage = 'final_choice';
+      state.stepStartTs = performance.now();
+      el.stepFinalChoice.classList.remove('hidden');
+    }
+
+    function handlePrePostDecision(wantRecheck) {
+      if (state.stage !== 'confidence' || state.selectedConf === null) return;
+      el.stepConfidence.classList.add('hidden');
+      commitConfidenceMetrics();
+
+      const t = state.currentTrial;
+      t.chose_recheck = wantRecheck ? 1 : 0;
+      t.recheck_cost = wantRecheck ? SCORING.recheckCost : 0;
+      state.stage = 'waiting';
+
+      if (wantRecheck) {
+        // ۱۰۰۰ میلی‌ثانیه انتظار + ۵۰۰ میلی‌ثانیه بازنمایش دقیقاً همان آرایه نقاط = ۱۵۰۰ میلی‌ثانیه کل
+        runWaitOverlay('در حال آماده‌سازی تصویر مجدد...', TIMING.recheckWaitMs, () => {
+          drawDots();
+          schedule(() => {
+            drawEmptyCircles();
+            openFinalChoiceStep();
+          }, TIMING.recheckStimMs);
+        });
+      } else {
+        // ۱۵۰۰ میلی‌ثانیه انتظار همسان در مسیر بدون بازبینی
+        runWaitOverlay('در حال آماده‌سازی ثبت نهایی...', TIMING.noRecheckWaitMs, () => {
+          drawEmptyCircles();
+          openFinalChoiceStep();
+        });
+      }
+    }
+
+    function handleFinalChoice(side) {
+      if (state.stage !== 'final_choice') return;
+      const t = state.currentTrial;
+      t.final_choice = side;
+      t.final_correct = side === t.higher_side ? 1 : 0;
+      t.mind_changed = side !== t.initial_choice ? 1 : 0;
+      t.rt_final_ms = Math.round(performance.now() - state.stepStartTs);
+
+      state.trialsLog.push(t);
+      el.stepFinalChoice.classList.add('hidden');
+      state.trialIdx += 1;
+      state.stage = 'idle';
+      startTrial();
+    }
+
+    /**
+     * =========================================================================
+     * بازخورد مرحلهٔ ۲ (آموزش): هم‌ساختار و هم‌ارتفاع برای هر دو گروه
+     * =========================================================================
+     */
+    function handleTrainingSubmit() {
+      if (state.stage !== 'confidence' || state.selectedConf === null) return;
+      el.stepConfidence.classList.add('hidden');
+      commitConfidenceMetrics();
+
+      const t = state.currentTrial;
+      t.chose_recheck = 0;
+      t.recheck_cost = 0;
+      t.final_choice = t.initial_choice;
+      t.final_correct = t.initial_correct;
+      t.mind_changed = 0;
+      t.rt_final_ms = '';
+      state.trialsLog.push(t);
+
+      state.stage = 'feedback';
+      const isCorrect = t.initial_correct === 1;
+      const sideText = t.initial_choice === 'left' ? 'دایرهٔ چپ' : 'دایرهٔ راست';
+
+      el.fbBanner.className = `fb-banner ${isCorrect ? 'correct' : 'incorrect'}`;
+      el.fbBanner.textContent = isCorrect ? '✓ پاسخ شما درست بود' : '✕ پاسخ شما نادرست بود';
+      el.fbRecap.textContent = `انتخاب شما: ${sideText} | اطمینان ثبت‌شده: ${toFa(t.confidence_pct)}٪`;
+
+      if (state.selectedArm === 'experimental') {
+        const qsr = t.qsr_score;
+        const pctBar = Math.max(4, Math.round(qsr * 10));
+        const barCls = qsr >= 8 ? 'emerald' : (qsr >= 5 ? 'amber' : 'rose');
+        const c = t.confidence_pct / 100;
+
+        // توضیح کاملاً مبتنی بر همین کوشش (بدون برچسب صفتی به فرد)
+        let factualMsg = '';
+        if (isCorrect && c >= 0.9) {
+          factualMsg = 'هم‌خوانی بالای اطمینان ثبت‌شده با پاسخ درست؛ بیشترین امتیاز این کوشش.';
+        } else if (isCorrect && c <= 0.6) {
+          factualMsg = 'پاسخ درست بود اما چون درصد اطمینان نزدیک به حدس بود، امتیاز این کوشش کمتر شد.';
+        } else if (isCorrect) {
+          factualMsg = 'پاسخ درست بود و درصد اطمینان میانه، بخش عمدهٔ امتیاز این کوشش را ثبت کرد.';
+        } else if (!isCorrect && c <= 0.6) {
+          factualMsg = 'پاسخ نادرست بود اما ثبت درصد اطمینان پایین بخش عمدهٔ امتیاز این کوشش را حفظ کرد.';
+        } else if (!isCorrect && c >= 0.9) {
+          factualMsg = 'اطمینان بسیار بالا روی پاسخ نادرست بیشترین کسر امتیاز را در این کوشش داشت.';
+        } else {
+          factualMsg = 'پاسخ نادرست بود و درصد اطمینان میانه باعث کاهش بخشی از امتیاز این کوشش شد.';
+        }
+
+        el.fbMatchedSlot.innerHTML = `
+          <div class="fb-qsr-top">
+            <span>امتیاز هم‌ترازی این کوشش:</span>
+            <span style="color:var(--primary); font-size:0.98rem;">${toFa(qsr.toFixed(1))} از ۱۰</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill ${barCls}" style="width:${pctBar}%;"></div>
+          </div>
+          <div class="fb-factual">${factualMsg}</div>
+        `;
+      } else {
+        el.fbMatchedSlot.innerHTML = `
+          <div style="text-align:center; font-size:0.86rem; font-weight:700; color:var(--text-muted);">
+            وضعیت ثبت کوشش: پاسخ و درصد اطمینان این کوشش در سامانه ثبت شد — کوشش ${toFa(t.trial_in_phase)} از ۶
+          </div>
+        `;
+      }
+
+      el.btnNextTrial.textContent = state.trialIdx + 1 < 6 ? 'کوشش بعدی' : 'مشاهدهٔ خلاصهٔ این مرحله';
+      el.stepFeedback.classList.remove('hidden');
+    }
+
+    /**
+     * =========================================================================
+     * پایان مراحل: ناخوشایندی تردید (۱ و ۳) و خلاصهٔ آموزش (۲)
+     * =========================================================================
+     */
+    function finishCurrentPhase() {
+      clearTimers();
+      if (state.phase === 1 || state.phase === 3) {
+        openDoubtScreen(state.phase);
+      } else {
+        openPhase2Summary();
+      }
+    }
+
+    function openDoubtScreen(phaseNum) {
+      state.doubtTouched = false;
+      el.doubtTitle.textContent = phaseNum === 1 ? 'پایان مرحلهٔ ۱ (پیش‌آزمون)' : 'پایان مرحلهٔ ۳ (پس‌آزمون)';
+      el.doubtSlider.value = 50;
+      el.doubtValDisplay.textContent = 'روی نوار زیر کلیک کنید یا بکشید';
+      el.btnSubmitDoubt.disabled = true;
+      el.btnSubmitDoubt.textContent = 'ابتدا مقدار را روی نوار مشخص کنید';
+      showScreen('doubt');
+    }
+
+    function handleDoubtInteract() {
+      state.doubtTouched = true;
+      const v = Number(el.doubtSlider.value);
+      el.doubtValDisplay.textContent = `${toFa(v)} از ۱۰۰`;
+      el.btnSubmitDoubt.disabled = false;
+      el.btnSubmitDoubt.textContent = state.phase === 1 ? 'ثبت و ادامه به مرحلهٔ ۲' : 'ثبت و مشاهدهٔ نتایج نهایی';
+    }
+
+    function handleSubmitDoubt() {
+      if (!state.doubtTouched) return;
+      const v = Number(el.doubtSlider.value);
+      state.doubtScores[state.phase] = v;
+
+      // ثبت مقدار ناخوشایندی بلوک روی کوشش‌های همان مرحله برای خروجی CSV
+      state.trialsLog.forEach(t => {
+        if (t.phase === state.phase) t.block_doubt_discomfort = v;
+      });
+
+      if (state.phase === 1) {
+        openPhaseIntro(2);
+      } else {
+        showEndScreen();
+      }
+    }
+
+    function openPhase2Summary() {
+      const p2 = state.trialsLog.filter(t => t.phase === 2);
+      const correctCount = p2.filter(t => t.initial_correct === 1).length;
+      const meanAcc = (correctCount / p2.length) * 100;
+      const meanConf = p2.reduce((s, t) => s + t.confidence_pct, 0) / p2.length;
+      const meanQsr = p2.reduce((s, t) => s + t.qsr_score, 0) / p2.length;
+
+      if (state.selectedArm === 'experimental') {
+        const diff = meanConf - meanAcc;
+        let gapNote = '';
+        if (Math.abs(diff) <= 5) {
+          gapNote = 'در این ۶ کوشش، میانگین اطمینان ثبت‌شده بسیار نزدیک به میانگین دقت واقعی بود.';
+        } else if (diff > 5) {
+          gapNote = `در این ۶ کوشش، میانگین اطمینان ثبت‌شده حدود ${toFa(Math.round(diff))} واحد درصد بالاتر از میانگین دقت واقعی بود.`;
+        } else {
+          gapNote = `در این ۶ کوشش، میانگین اطمینان ثبت‌شده حدود ${toFa(Math.round(Math.abs(diff)))} واحد درصد پایین‌تر از میانگین دقت واقعی بود.`;
+        }
+
+        el.phase2SummaryBody.innerHTML = `
+          <div class="rule-box stack-md">
+            <div class="stack-xs">
+              <div class="fb-qsr-top">
+                <span>میانگین دقت واقعی شما در تمرین:</span>
+                <span>${toFa(meanAcc.toFixed(1))}٪ (${toFa(correctCount)} از ۶)</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill emerald" style="width:${Math.round(meanAcc)}%;"></div>
+              </div>
+            </div>
+
+            <div class="stack-xs">
+              <div class="fb-qsr-top">
+                <span>میانگین اطمینان ثبت‌شدهٔ شما در تمرین:</span>
+                <span>${toFa(meanConf.toFixed(1))}٪</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill primary" style="width:${Math.round(meanConf)}%;"></div>
+              </div>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; padding-top:8px; border-top:1px solid var(--border); font-weight:800; font-size:0.9rem;">
+              <span>میانگین امتیاز هم‌ترازی (از ۱۰):</span>
+              <span style="color:var(--primary); font-size:1.05rem;">${toFa(meanQsr.toFixed(2))} از ۱۰</span>
+            </div>
+
+            <div style="font-size:0.82rem; color:var(--text-muted);">${gapNote}</div>
+          </div>
+        `;
+      } else {
+        el.phase2SummaryBody.innerHTML = `
+          <div class="rule-box stack-sm">
+            <div class="fb-qsr-top">
+              <span>میانگین دقت واقعی شما در تمرین:</span>
+              <span>${toFa(meanAcc.toFixed(1))}٪</span>
+            </div>
+            <div class="bar-track">
+              <div class="bar-fill emerald" style="width:${Math.round(meanAcc)}%;"></div>
+            </div>
+            <p style="font-size:0.84rem; text-align:center; padding-top:4px;">
+              تعداد پاسخ‌های درست در مرحلهٔ تمرین: <strong>${toFa(correctCount)} از ۶</strong>
+            </p>
+          </div>
+        `;
+      }
+
+      showScreen('p2summary');
+    }
+
+    /**
+     * =========================================================================
+     * محاسبه شاخص‌های صفحه پایان و خروجی CSV
+     * =========================================================================
+     */
+    function computePhaseStats(phaseNum) {
+      const list = state.trialsLog.filter(t => t.phase === phaseNum);
+      const n = list.length || 1;
+      const brier = list.reduce((s, t) => s + t.brier_initial, 0) / n;
+      const initAcc = (list.filter(t => t.initial_correct === 1).length / n) * 100;
+      const finalAcc = (list.filter(t => t.final_correct === 1).length / n) * 100;
+      const recheckCount = list.filter(t => t.chose_recheck === 1).length;
+      const recheckRate = (recheckCount / n) * 100;
+
+      const errTrials = list.filter(t => t.initial_correct === 0);
+      const corTrials = list.filter(t => t.initial_correct === 1);
+
+      // جلوگیری از نمایش 0% هنگام نبود مخرج
+      const pCheckGivenErr = errTrials.length === 0
+        ? '— (بدون مورد)'
+        : `${toFa(((errTrials.filter(t => t.chose_recheck === 1).length / errTrials.length) * 100).toFixed(0))}٪`;
+      const pCheckGivenCor = corTrials.length === 0
+        ? '— (بدون مورد)'
+        : `${toFa(((corTrials.filter(t => t.chose_recheck === 1).length / corTrials.length) * 100).toFixed(0))}٪`;
+
+      const freeMindChanges = list.filter(t => t.chose_recheck === 0 && t.mind_changed === 1).length;
+      const doubt = state.doubtScores[phaseNum];
+
+      return {
+        brier, initAcc, finalAcc, recheckCount, recheckRate,
+        pCheckGivenErr, pCheckGivenCor, freeMindChanges, doubt
+      };
+    }
+
+    function showEndScreen() {
+      clearTimers();
+      showScreen('end');
+
+      const isExp = state.selectedArm === 'experimental';
+      el.endArmBadge.textContent = isExp ? 'مسیر اجراشده: گروه آزمایش' : 'مسیر اجراشده: گروه کنترل فعال';
+
+      // محاسبه امتیاز کل نهایی (فقط پیش‌آزمون + پس‌آزمون)
+      const prePost = state.trialsLog.filter(t => t.phase === 1 || t.phase === 3);
+      const totalFinalCorrect = prePost.filter(t => t.final_correct === 1).length;
+      const totalRechecks = prePost.filter(t => t.chose_recheck === 1).length;
+      const totalPoints = totalFinalCorrect * SCORING.correctPoints - totalRechecks * SCORING.recheckCost;
+
+      el.endTotalScore.textContent = `${toFa(totalPoints)} امتیاز`;
+      el.endScoreBreakdown.textContent = `${toFa(totalFinalCorrect)} پاسخ نهایی درست (×۱۰) منهای ${toFa(totalRechecks)} بازبینی (×۱)`;
+
+      const p1 = computePhaseStats(1);
+      const p3 = computePhaseStats(3);
+
+      const rows = [
+        {
+          label: 'پیامد اصلی — نمرهٔ برایر پاسخ اول (Brier)',
+          sub: 'کمتر = دقت پیش‌بینی بهتر',
+          v1: toFa(p1.brier.toFixed(3)),
+          v3: toFa(p3.brier.toFixed(3))
+        },
+        {
+          label: 'دقت پاسخ اولیه',
+          sub: 'پیش از بازبینی یا تغییر رأی',
+          v1: `${toFa(p1.initAcc.toFixed(0))}٪`,
+          v3: `${toFa(p3.initAcc.toFixed(0))}٪`
+        },
+        {
+          label: 'دقت پاسخ نهایی',
+          sub: 'پس از ثبت نهایی',
+          v1: `${toFa(p1.finalAcc.toFixed(0))}٪`,
+          v3: `${toFa(p3.finalAcc.toFixed(0))}٪`
+        },
+        {
+          label: 'نرخ بازبینی هزینه‌دار (کل)',
+          sub: 'درصد و تعداد کوشش‌های بازبینی‌شده',
+          v1: `${toFa(p1.recheckRate.toFixed(0))}٪ (${toFa(p1.recheckCount)} از ۶)`,
+          v3: `${toFa(p3.recheckRate.toFixed(0))}٪ (${toFa(p3.recheckCount)} از ۶)`
+        },
+        {
+          label: 'انتخاب‌گری بازبینی (پاسخ اول نادرست)',
+          sub: 'P(بازبینی | پاسخ اول نادرست)',
+          v1: p1.pCheckGivenErr,
+          v3: p3.pCheckGivenErr
+        },
+        {
+          label: 'انتخاب‌گری بازبینی (پاسخ اول درست)',
+          sub: 'P(بازبینی | پاسخ اول درست)',
+          v1: p1.pCheckGivenCor,
+          v3: p3.pCheckGivenCor
+        },
+        {
+          label: 'تغییر رأی رایگان (بدون بازبینی)',
+          sub: 'تعداد تغییر پاسخ در مسیر بدون هزینه',
+          v1: `${toFa(p1.freeMindChanges)} مورد`,
+          v3: `${toFa(p3.freeMindChanges)} مورد`
+        },
+        {
+          label: 'ناخوشایندی تردید (۰ تا ۱۰۰)',
+          sub: 'سنجش حالتی پایان هر بخش',
+          v1: toFa(p1.doubt),
+          v3: toFa(p3.doubt)
+        }
+      ];
+
+      el.endResultsBody.innerHTML = rows.map(r => `
+        <tr>
+          <td style="font-weight:700;">
+            ${r.label}
+            <span class="metric-sub">${r.sub}</span>
+          </td>
+          <td class="td-center" dir="rtl">${r.v1}</td>
+          <td class="td-center" dir="rtl" style="font-weight:800; color:var(--primary);">${r.v3}</td>
+        </tr>
+      `).join('');
+
+      if (isExp) {
+        el.advisorSwitchDesc.textContent = 'شما هم‌اکنون مسیر «گروه آزمایش» را دیدید. در «گروه کنترل فعال»، مراحل ۱ و ۳ دقیقاً یکسان است و در مرحلهٔ ۲ شرکت‌کننده فقط درستی/نادرستی پاسخ را در قالبی هم‌اندازه می‌بیند (بدون امتیاز هم‌ترازی و بدون مقایسهٔ اطمینان با دقت).';
+        el.btnSwitchArmNow.textContent = 'اجرای فوری مسیر گروه مقابل (گروه کنترل فعال)';
+      } else {
+        el.advisorSwitchDesc.textContent = 'شما هم‌اکنون مسیر «گروه کنترل فعال» را دیدید. در «گروه آزمایش»، مراحل ۱ و ۳ دقیقاً یکسان است و در مرحلهٔ ۲ شرکت‌کننده علاوه بر درستی پاسخ، امتیاز هم‌ترازی (QSR از ۱۰) و خلاصهٔ شکاف اطمینان با دقت را دریافت می‌کند.';
+        el.btnSwitchArmNow.textContent = 'اجرای فوری مسیر گروه مقابل (گروه آزمایش)';
+      }
+    }
+
+    function downloadCsv() {
+      const headers = [
+        'participant_demo_id', 'group', 'phase', 'trial_in_phase', 'difficulty',
+        'dot_diff', 'higher_side', 'initial_choice', 'initial_correct', 'confidence_pct',
+        'brier_initial', 'qsr_score', 'chose_recheck', 'recheck_cost', 'final_choice',
+        'final_correct', 'mind_changed', 'rt_initial_ms', 'rt_conf_ms', 'rt_final_ms',
+        'block_doubt_discomfort'
+      ];
+
+      const lines = [headers.join(',')];
+      state.trialsLog.forEach(t => {
+        const row = [
+          t.participant_demo_id,
+          t.group,
+          t.phase,
+          t.trial_in_phase,
+          t.difficulty,
+          t.dot_diff,
+          t.higher_side,
+          t.initial_choice,
+          t.initial_correct,
+          t.confidence_pct,
+          t.brier_initial.toFixed(4),
+          t.qsr_score.toFixed(2),
+          t.chose_recheck,
+          t.recheck_cost,
+          t.final_choice,
+          t.final_correct,
+          t.mind_changed,
+          t.rt_initial_ms,
+          t.rt_conf_ms,
+          t.rt_final_ms,
+          t.block_doubt_discomfort
+        ];
+        lines.push(row.join(','));
+      });
+
+      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `demo_${state.selectedArm}_${state.demoId}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    /**
+     * =========================================================================
+     * راه‌اندازی و بازنشانی کامل
+     * =========================================================================
+     */
+    function selectArm(arm) {
+      state.selectedArm = arm;
+      el.armCardExp.classList.toggle('selected', arm === 'experimental');
+      el.armCardCtrl.classList.toggle('selected', arm === 'control');
+    }
+
+    function startNewRun(arm) {
+      clearTimers();
+      selectArm(arm);
+      state.demoId = 'DEMO_' + Date.now().toString(36).toUpperCase();
+      state.phase = 1;
+      state.trialIdx = 0;
+      state.phasePlan = [];
+      state.currentTrial = null;
+      state.selectedConf = null;
+      state.stage = 'idle';
+      state.doubtTouched = false;
+      state.doubtScores = { 1: null, 3: null };
+      state.trialsLog = [];
+      state.canvasMode = 'empty';
+      openPhaseIntro(1);
+    }
+
+    /**
+     * =========================================================================
+     * اتصال رویدادها
+     * =========================================================================
+     */
+    el.armCardExp.addEventListener('click', () => selectArm('experimental'));
+    el.armCardCtrl.addEventListener('click', () => selectArm('control'));
+
+    el.btnStartDemo.addEventListener('click', () => startNewRun(state.selectedArm));
+    el.btnBeginPhase.addEventListener('click', () => startTrial());
+
+    el.btnInitLeft.addEventListener('click', () => handleInitialChoice('left'));
+    el.btnInitRight.addEventListener('click', () => handleInitialChoice('right'));
+
+    el.confPills.forEach(pill => {
+      pill.addEventListener('click', () => handleSelectConfidence(Number(pill.dataset.conf)));
+    });
+
+    el.btnNoRecheck.addEventListener('click', () => handlePrePostDecision(false));
+    el.btnDoRecheck.addEventListener('click', () => handlePrePostDecision(true));
+    el.btnTrainSubmit.addEventListener('click', handleTrainingSubmit);
+
+    el.btnFinalLeft.addEventListener('click', () => handleFinalChoice('left'));
+    el.btnFinalRight.addEventListener('click', () => handleFinalChoice('right'));
+
+    el.btnNextTrial.addEventListener('click', () => {
+      if (state.stage !== 'feedback') return;
+      el.stepFeedback.classList.add('hidden');
+      state.trialIdx += 1;
+      state.stage = 'idle';
+      startTrial();
+    });
+
+    el.doubtSlider.addEventListener('input', handleDoubtInteract);
+    el.doubtSlider.addEventListener('change', handleDoubtInteract);
+    el.doubtSlider.addEventListener('mousedown', handleDoubtInteract);
+    el.doubtSlider.addEventListener('touchstart', handleDoubtInteract, { passive: true });
+    el.btnSubmitDoubt.addEventListener('click', handleSubmitDoubt);
+
+    el.btnGoPhase3.addEventListener('click', () => openPhaseIntro(3));
+
+    el.btnSwitchArmNow.addEventListener('click', () => {
+      const nextArm = state.selectedArm === 'experimental' ? 'control' : 'experimental';
+      startNewRun(nextArm);
+    });
+
+    el.btnDownloadCsv.addEventListener('click', downloadCsv);
+    el.btnBackHome.addEventListener('click', () => {
+      clearTimers();
+      showScreen('start');
+    });
+
+    window.addEventListener('resize', () => {
+      if (!el.screenTrial.classList.contains('hidden')) {
+        setupCanvasResolution();
+      }
+    });
+
+    window.onload = function () {
+      selectArm('experimental');
+      showScreen('start');
+    };
+  </script>
+</body>
+</html>
